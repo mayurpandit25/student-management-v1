@@ -8,7 +8,7 @@ public class Student {
     private String course;
     private double marks;
 
-    private String student_name;
+    // private String studentName;
 
     public Student() {
     }
