@@ -21,3 +21,9 @@ jobs:
 
       - name: code lint 
         run: mvn checkstyle:check
+
+      - name: code compile 
+        run: mvn compile
+
+      - name: Run test cases 
+        run: mvn test
