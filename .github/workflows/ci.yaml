@@ -1,0 +1,13 @@
+name: student-management-ci
+
+on: 
+  push:
+    branches:
+      - master
+
+jobs: 
+  build-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v7
