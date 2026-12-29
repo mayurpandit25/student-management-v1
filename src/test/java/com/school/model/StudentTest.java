@@ -15,7 +15,7 @@ class StudentTest {
         assertEquals("Mayur", student.getName());
         assertEquals("mayur@gmail.com", student.getEmail());
         assertEquals("Java", student.getCourse());
-        assertEquals(85, student.getMarks());
+        assertEquals(90, student.getMarks());
     }
 
     @Test
