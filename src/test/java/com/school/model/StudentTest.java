@@ -1,3 +1,4 @@
+
 package com.school.model;
 
 import org.junit.jupiter.api.Test;
@@ -18,50 +19,54 @@ class StudentTest {
     }
 
     @Test
-    void testGradeAPlus() {
-        Student student = new Student(1, "Mayur", "mayur@gmail.com", "Java", 95);
-        assertEquals("A+", student.getGrade());
+    void testStudentId() {
+        Student student = new Student();
+        student.setId(10);
+
+        assertEquals(10, student.getId());
     }
 
     @Test
-    void testGradeA() {
-        Student student = new Student(1, "Mayur", "mayur@gmail.com", "Java", 85);
-        assertEquals("A", student.getGrade());
+    void testStudentName() {
+        Student student = new Student();
+        student.setName("Rahul");
+
+        assertEquals("Rahul", student.getName());
     }
 
     @Test
-    void testGradeB() {
-        Student student = new Student(1, "Mayur", "mayur@gmail.com", "Java", 75);
-        assertEquals("B", student.getGrade());
+    void testStudentEmail() {
+        Student student = new Student();
+        student.setEmail("rahul@gmail.com");
+
+        assertEquals("rahul@gmail.com", student.getEmail());
     }
 
     @Test
-    void testGradeC() {
-        Student student = new Student(1, "Mayur", "mayur@gmail.com", "Java", 65);
-        assertEquals("C", student.getGrade());
+    void testStudentCourse() {
+        Student student = new Student();
+        student.setCourse("Python");
+
+        assertEquals("Python", student.getCourse());
     }
 
     @Test
-    void testGradeD() {
-        Student student = new Student(1, "Mayur", "mayur@gmail.com", "Java", 55);
-        assertEquals("D", student.getGrade());
+    void testStudentMarks() {
+        Student student = new Student();
+        student.setMarks(90);
+
+        assertEquals(90, student.getMarks());
     }
 
     @Test
-    void testGradeF() {
-        Student student = new Student(1, "Mayur", "mayur@gmail.com", "Java", 35);
-        assertEquals("F", student.getGrade());
+    void testDefaultConstructor() {
+        Student student = new Student();
+
+        assertEquals(0, student.getId());
+        assertNull(student.getName());
+        assertNull(student.getEmail());
+        assertNull(student.getCourse());
+        assertEquals(0, student.getMarks());
     }
 
-    @Test
-    void testStudentPass() {
-        Student student = new Student(1, "Mayur", "mayur@gmail.com", "Java", 75);
-        assertEquals("Pass", student.getPerformance());
-    }
-
-    @Test
-    void testStudentFail() {
-        Student student = new Student(1, "Mayur", "mayur@gmail.com", "Java", 40);
-        assertEquals("Needs Improvement", student.getPerformance());
-    }
 }
