@@ -26,7 +26,7 @@ import java.util.List;
 @WebServlet("/students")
 public class StudentServlet extends HttpServlet {
 
-    private final StudentDAO studentDAO = new StudentDAO();
+    private transient StudentDAO studentDAO = new StudentDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
