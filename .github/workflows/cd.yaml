@@ -19,9 +19,6 @@ jobs:
         with:
            version: 'latest'
 
-      - name: Setup AWS CLI-V2
-        uses: aws-actions/setup-aws-cli@v2
-
       - name: Access Cluster 
         run: aws eks update-kubeconfig --name my-eks-cluster --region us-west-2
 
