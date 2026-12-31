@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
     <title>Student Management System</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/style.css">
@@ -26,7 +26,7 @@
     <a class="add-new" href="students?action=new">+ Add New Student</a>
 
     <table>
-        <caption>List of students with their ID, name, email, course, marks, and available actions.</caption>
+        
         <tr>
             <th>ID</th>
             <th>Name</th>
