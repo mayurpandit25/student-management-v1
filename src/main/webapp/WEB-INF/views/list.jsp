@@ -26,6 +26,7 @@
     <a class="add-new" href="students?action=new">+ Add New Student</a>
 
     <table>
+        <caption>List of students with their ID, name, email, course, marks, and available actions.</caption>
         <tr>
             <th>ID</th>
             <th>Name</th>
