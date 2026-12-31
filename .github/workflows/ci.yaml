@@ -3,27 +3,48 @@ name: student-management-ci
 on: 
   push:
     branches:
-      - master
+      - master 
 
 jobs: 
   build-job:
     runs-on: ubuntu-latest
-    steps:
+    steps: 
       - name: code checkout
         uses: actions/checkout@v7
-      
-      - name: Set up JDK and Maven cache
-        uses: actions/setup-java@v6
-        with:
-          java-version: '21'       
-          distribution: 'temurin' 
-          cache: 'maven' 
 
-      - name: code lint 
+      - name: setup Java-21 and Maven 
+        uses: actions/setup-java@v7
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+        
+      - name: Run linter
         run: mvn checkstyle:check
 
-      - name: code compile 
-        run: mvn compile
+      - name: Run Trivy vulnerability scanner in repo
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          ignore-unfixed: true
+          format: 'table'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+      
+      - name: Compile the application 
+        run: mvn compile 
 
       - name: Run test cases 
         run: mvn test
+
+      - name: make maven build
+        run: mvn package -DskipTests
+
+      - name: Store Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: student-artifacts
+          path: target/*.war 
+      
+      
