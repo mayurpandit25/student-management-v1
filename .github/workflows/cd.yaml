@@ -36,7 +36,7 @@ jobs:
       
       - name: Verify Deployment 
         run: |
-          kubectl rollout status deployment/student-blue --timeout=30s
+          kubectl rollout status deployment/student-blue --timeout=80s
           kubectl get pods
           kubectl get deployment 
           kubectl get hpa
