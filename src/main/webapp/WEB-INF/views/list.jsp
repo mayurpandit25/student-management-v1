@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <title>Student Management System</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/style.css">
