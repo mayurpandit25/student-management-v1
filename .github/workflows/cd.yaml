@@ -1,0 +1,28 @@
+name: student-management-cd
+
+on: 
+  workflow_run:
+    workflows: [student-management-ci]
+    type: 
+      - completed 
+
+jobs: 
+  deploy-job: 
+    runs-on: ubuntu-latest
+    steps:
+      - name: code-checkout
+        uses: actions/checkout@v7
+
+      - name: setup kubectl 
+        uses: azure/setup-kubectl@v4
+        with:
+           version: 'latest'
+
+      - name: Setup AWS CLI-V2
+        uses: aws-actions/setup-aws-cli@v2
+
+      - name: Access Cluster 
+        run: aws eks update-kubeconfig --name 
+
+      
+
