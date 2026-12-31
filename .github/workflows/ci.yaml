@@ -1,7 +1,7 @@
 name: student-management-ci
 
 on: 
-  workflow_dispatch
+  push
 
 jobs: 
   build-job:

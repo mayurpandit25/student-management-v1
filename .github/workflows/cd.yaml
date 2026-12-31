@@ -26,13 +26,14 @@ jobs:
         run: aws eks update-kubeconfig --name my-eks-cluster --region us-west-2
 
       - name: Deploy application on kubernetes 
-        run: kubectl apply -f k8s/
+        run: | 
+          kubectl apply -f k8s/
+          kubectl rollout restart deployment/student-blue
       
       - name: Verify Deployment 
         run: |
-          sleep 20 
+          kubectl rollout status deployment/student-blue --timeout=30s
           kubectl get pods
           kubectl get deployment 
           kubectl get hpa
           kubectl get svc -o wide 
-
