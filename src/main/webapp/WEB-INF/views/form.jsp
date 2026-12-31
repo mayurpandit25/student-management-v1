@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <title>${student != null ? 'Edit' : 'Add'} Student</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/style.css">
