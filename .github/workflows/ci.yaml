@@ -47,7 +47,7 @@ jobs:
           name: student-artifacts
           path: target/*.war 
       
-      - name: SonarQube Analysis
+      - name: SonarQube Analysis and Quality Gate
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
@@ -56,4 +56,5 @@ jobs:
             -Dsonar.projectKey=student-management \
             -Dsonar.projectName=student-management \
             -Dsonar.host.url=$SONAR_HOST_URL \
-            -Dsonar.token=$SONAR_TOKEN
+            -Dsonar.token=$SONAR_TOKEN \
+            -Dsonar.qualitygate.wait=true
