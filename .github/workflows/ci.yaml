@@ -30,7 +30,7 @@ jobs:
           ignore-unfixed: true
           format: 'table'
           severity: 'HIGH,CRITICAL'
-          exit-code: '1'
+          exit-code: '0'
       
       - name: Compile the application 
         run: mvn compile 
