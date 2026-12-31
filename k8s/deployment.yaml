@@ -19,13 +19,13 @@ spec:
     spec:
       containers:
         - name: student
-          image: IMAGE_PLACEHOLDER
+          image: ${{ vars.DOCKERHUB_USERNAME }}/student:latest
           ports:
             - containerPort: 8080
           resources:
             requests:
-              cpu: 100m
-              memory: 64Mi
-            limits:
               cpu: 200m
-              memory: 128Mi
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

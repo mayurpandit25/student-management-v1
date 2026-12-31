@@ -3,11 +3,12 @@ name: student-management-cd
 on: 
   workflow_run:
     workflows: [student-management-ci]
-    type: 
+    types: 
       - completed 
 
 jobs: 
   deploy-job: 
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: code-checkout
@@ -22,7 +23,16 @@ jobs:
         uses: aws-actions/setup-aws-cli@v2
 
       - name: Access Cluster 
-        run: aws eks update-kubeconfig --name 
+        run: aws eks update-kubeconfig --name my-eks-cluster --region us-west-2
 
+      - name: Deploy application on kubernetes 
+        run: kubectl apply -f k8s/
       
+      - name: Verify Deployment 
+        run: |
+          sleep 20 
+          kubectl get pods
+          kubectl get deployment 
+          kubectl get hpa
+          kubectl get svc -o wide 
 
