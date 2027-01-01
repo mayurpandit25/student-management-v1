@@ -1,11 +1,8 @@
+
 title = "Custom Database Secret Detection"
 
 [[rules]]
 id = "database-credentials"
-description = "Detect database credentials"
-regex = '''(?i)(db\.username|db\.password|db\.endpoint)\s*=\s*.+'''
-keywords = [
-    "db.username",
-    "db.password",
-    "db.endpoint"
-]
+description = "Detect database URL, username and password"
+regex = '''(?i)(db\.(url|user|password))\s*=\s*['"]?([^\s'"]+)'''
+path = '''(?i).*db\.properties$'''
