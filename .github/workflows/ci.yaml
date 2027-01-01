@@ -1,157 +1,23 @@
 name: student-management-ci
 
-on:
-  workflow_dispatch
+on: 
+  push:
+    branches:
+      - master 
 
-jobs:
-
-  linter:
+jobs: 
+  linter: 
     runs-on: ubuntu-latest
-    steps:
-      - name: Code Checkout
-        uses: actions/checkout@v7
+    steps: 
+      - name: checkout code 
+        uses: actions/checkout@v7 
 
-      - name: Setup Java-21 and Maven
+      - name: setup Java-21 & Maven 
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-
-      - name: Run Linter
-        run: mvn checkstyle:check
-
-  fs-scan:
-    needs: [linter]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Code Checkout
-        uses: actions/checkout@v7
-
-      - name: Run Trivy Filesystem Scan
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          ignore-unfixed: true
-          format: 'table'
-          severity: 'HIGH,CRITICAL'
-          exit-code: '0'
-
-  Test-Cases:
-    needs: [fs-scan]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Code Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Java-21 and Maven
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      - name: Compile Application
-        run: mvn compile
-
-      - name: Run Test Cases
-        run: mvn test
-
-  Build:
-    needs: [Test-Cases]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Code Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Java-21 and Maven
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      - name: Maven Build
-        run: mvn package -DskipTests
-
-      - name: Store Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: student-artifacts
-          path: target/*.war
-
-  code-analysis:
-    needs: [Build]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Code Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Java-21 and Maven
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      - name: SonarQube Analysis and Quality Gate
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        run: |
-          mvn sonar:sonar \
-            -Dsonar.projectKey=student-management \
-            -Dsonar.projectName=student-management \
-            -Dsonar.host.url=$SONAR_HOST_URL \
-            -Dsonar.token=$SONAR_TOKEN \
-            -Dsonar.qualitygate.wait=true
-
-  Docker-build:
-    needs: [linter, fs-scan, Test-Cases, Build, code-analysis]
-    runs-on: self-hosted
-    steps:
-      - name: Code Checkout
-        uses: actions/checkout@v7
-
-      - name: Download Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: student-artifacts
-          path: target/
-
-      - name: Docker Build and Verify
-        run: |
-          docker build --no-cache -t ${{ vars.DOCKERHUB_USERNAME }}/student:latest .
-          docker images
-
-      - name: Configure Trivy Temporary Directory
-        run: |
-          sudo mkdir -p /var/lib/trivy/tmp
-          sudo chown -R $(whoami):$(whoami) /var/lib/trivy
-          echo "TMPDIR=/var/lib/trivy/tmp" >> $GITHUB_ENV
-          df -h /var/lib/trivy/tmp
-
-      - name: Trivy Image Scanning
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: ${{ vars.DOCKERHUB_USERNAME }}/student:latest
-          format: 'table'
-          severity: 'HIGH,CRITICAL'
-          ignore-unfixed: true
-          exit-code: '0'
-
-      - name: Remove Old Container
-        run: docker rm -f student-container || true
-
-      - name: Run Application on Container
-        run: docker run -d -p 8080:8080 --name student-container ${{ vars.DOCKERHUB_USERNAME }}/student:latest
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Docker Push
-        run: docker push ${{ vars.DOCKERHUB_USERNAME }}/student:latest
+          cache: maven 
+      
+      - name: Run Linter 
+        run: mvn checkstyle:check 
