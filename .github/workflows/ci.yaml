@@ -1,120 +1,132 @@
 name: student-management-ci
 
-on: 
+on:
   push:
     branches:
       - master
 
-jobs: 
-  linter: 
-    runs-on: ubuntu-latest
-    steps: 
-      - name: checkout code 
-        uses: actions/checkout@v7 
+# Allow GitHub Actions to update Kubernetes manifests
+permissions:
+  contents: write
 
-      - name: setup Java-21 & Maven 
+jobs:
+
+  # 1. LINTER
+  linter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Java 21 and Maven
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven 
-      
-      - name: Run Linter 
-        run: mvn checkstyle:check 
+          cache: maven
 
+      - name: Run Linter
+        run: mvn checkstyle:check
+
+  # 2. TRIVY FILE SYSTEM SCAN
   fs-scan:
-    needs: linter 
+    needs: linter
     runs-on: ubuntu-latest
-    steps: 
-      - name: checkout code 
-        uses: actions/checkout@v7 
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
 
-      - name: Trivy FS scan 
+      - name: Trivy FS Scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          scan-type: 'fs'
+          scan-type: fs
           scan-ref: '.'
           ignore-unfixed: true
-          format: 'table'
-          severity: 'HIGH,CRITICAL'
+          format: table
+          severity: HIGH,CRITICAL
           exit-code: '0'
 
-  TestCases: 
+  # 3. UNIT TESTING
+  TestCases:
     needs: fs-scan
     runs-on: ubuntu-latest
-    steps: 
-      - name: checkout code 
-        uses: actions/checkout@v7 
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
 
-      - name: setup Java-21 & Maven 
+      - name: Setup Java 21 and Maven
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven 
+          cache: maven
 
       - name: Run Test Cases
         run: mvn test
 
-  Build-Maven: 
+  # 4. MAVEN BUILD
+  Build-Maven:
     needs: TestCases
     runs-on: ubuntu-latest
-    steps: 
-      - name: checkout code 
-        uses: actions/checkout@v7 
-
-      - name: setup Java-21 & Maven 
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven 
-
-      - name: Build Maven Project
-        run: mvn clean package 
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: maven artifact
-          path: target/*.war 
-
-  Code-Analysis: 
-    needs: Build-Maven
-    runs-on: ubuntu-latest
-    steps: 
-      - name: checkout code 
+    steps:
+      - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: setup Java-21 & Maven 
+      - name: Setup Java 21 and Maven
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven 
+          cache: maven
+
+      - name: Build Maven Project
+        run: mvn clean package
+
+      - name: Upload Maven Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: maven-artifact
+          path: target/*.war
+
+  # 5. SONARQUBE ANALYSIS
+  Code-Analysis:
+    needs: Build-Maven
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Java 21 and Maven
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
 
       - name: SonarQube Analysis and Quality Gate
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         run: |
-          mvn sonar:sonar \
+          mvn clean verify sonar:sonar \
             -Dsonar.projectKey=student-management \
             -Dsonar.projectName=student-management \
             -Dsonar.host.url=$SONAR_HOST_URL \
             -Dsonar.token=$SONAR_TOKEN \
             -Dsonar.qualitygate.wait=true
 
-  Docker-Build: 
+  # 6. DOCKER BUILD, SCAN AND PUSH
+  Docker-Build:
     needs: Code-Analysis
     runs-on: self-hosted
-    steps: 
-      - name: checkout code 
+    steps:
+      - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Download Artifacts
+      - name: Download Maven Artifact
         uses: actions/download-artifact@v7
         with:
-          name: maven artifact
+          name: maven-artifact
           path: target/
 
       - name: Login to Docker Hub
@@ -122,37 +134,38 @@ jobs:
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      
-      - name: Build Docker Image 
-        run: docker build --no-cache -t ${{ vars.DOCKERHUB_USERNAME }}/student-management:latest .
+
+      - name: Build Docker Image
+        run: |
+          docker build --no-cache -t ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA} .
 
       - name: Configure Trivy Temporary Directory
         run: |
           sudo mkdir -p /var/lib/trivy/tmp
           sudo chown -R $(whoami):$(whoami) /var/lib/trivy
           echo "TMPDIR=/var/lib/trivy/tmp" >> $GITHUB_ENV
-          echo "Trivy temporary directory configured"
           df -h /var/lib/trivy/tmp
 
       - name: Trivy Image Scanning
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ${{ vars.DOCKERHUB_USERNAME }}/student:latest
-          format: 'table'
-          severity: 'HIGH,CRITICAL'
+          image-ref: ${{ vars.DOCKERHUB_USERNAME }}/student:${{ github.sha }}
+          format: table
+          severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '0'
 
-      - name: Remove old Container 
-        run: docker rm -f student-container || true
-
-      - name: Deploy Application on dockerhub 
-        run: docker run -d -p 8080:8080 --name student-container ${{ vars.DOCKERHUB_USERNAME }}/student-management:latest
-
       - name: Push Image to Docker Hub
-        run: docker push ${{ vars.DOCKERHUB_USERNAME }}/student-management:latest 
+        run: docker push ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA}
 
+  # 7. AUTOMATICALLY UPDATE KUBERNETES MANIFEST
+      - name: Update Kubernetes Manifest
+        run: |
+          sed -i "s|image: .*|image: ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA}|" k8s/deployment.yaml
 
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-
-
+          git add k8s/deployment.yaml
+          git commit -m "Update student image to ${GITHUB_SHA} [skip ci]"
+          git push
