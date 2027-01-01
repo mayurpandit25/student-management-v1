@@ -37,8 +37,7 @@ jobs:
           ignore-unfixed: true
           format: 'table'
           severity: 'HIGH,CRITICAL'
-          skip-setup-trivy: true
-          exit-code: 0
+          exit-code: '0'
 
   TestCases: 
     needs: fs-scan
