@@ -15,7 +15,7 @@
             <rect x="90" y="33" width="3" height="26" fill="#2c3e50"/>
             <circle cx="91.5" cy="61" r="4" fill="#27ae60"/>
         </svg>
-        StudentHub-v1
+        StudentHub
     </h1>
     <div class="app-underline"></div>
 </div>
