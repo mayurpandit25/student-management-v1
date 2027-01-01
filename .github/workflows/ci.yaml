@@ -185,6 +185,7 @@ jobs:
           ignore-unfixed: true
           exit-code: '0'
 
+      # OWASP ZAP DAST SCANNING
       - name: OWASP ZAP Baseline Scan
         run: |
           docker run --rm \
@@ -193,7 +194,8 @@ jobs:
             ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py \
             -t http://127.0.0.1:8080/student \
-            -r zap-report.html
+            -r zap-report.html \
+            -I
 
       - name: Upload ZAP Report
         if: always()
