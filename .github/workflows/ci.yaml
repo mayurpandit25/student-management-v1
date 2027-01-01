@@ -124,7 +124,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       
       - name: Build Docker Image 
-        run: docker build --no-cache -t ${{ vars.DOCKERHUB_USERNAME }}/student:latest .
+        run: docker build --no-cache -t ${{ vars.DOCKERHUB_USERNAME }}/student-management:latest .
 
       - name: Configure Trivy Temporary Directory
         run: |
@@ -147,8 +147,8 @@ jobs:
         run: docker rm -f student-container || true
 
       - name: Deploy Application on dockerhub 
-        run: docker run -d -p 8080:8080 --name student-container ${{ vars.DOCKERHUB_USERNAME }}/student:latest
+        run: docker run -d -p 8080:8080 --name student-container ${{ vars.DOCKERHUB_USERNAME }}/student-management:latest
 
       - name: Push Image to Docker Hub
-        run: docker push ${{ vars.DOCKERHUB_USERNAME }}/student:latest 
+        run: docker push ${{ vars.DOCKERHUB_USERNAME }}/student-management:latest 
 
