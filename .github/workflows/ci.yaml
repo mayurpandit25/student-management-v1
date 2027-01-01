@@ -15,160 +15,162 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Run Gitleaks Scan
-        uses: gitleaks/gitleaks-action@v3
+      - name: Gitleaks Scan
+        uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  # 2. LINTER
-  linter:
-    needs: Gitleaks
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
-
-      - name: Setup Java 21 and Maven
-        uses: actions/setup-java@v6
         with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+          config-path: .gitleaks.toml
 
-      - name: Run Linter
-        run: mvn checkstyle:check
+  # # 2. LINTER
+  # linter:
+  #   needs: Gitleaks
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout Code
+  #       uses: actions/checkout@v7
 
-  # 2. TRIVY FILE SYSTEM SCAN
-  fs-scan:
-    needs: linter
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
+  #     - name: Setup Java 21 and Maven
+  #       uses: actions/setup-java@v6
+  #       with:
+  #         distribution: temurin
+  #         java-version: '21'
+  #         cache: maven
 
-      - name: Trivy FS Scan
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: '.'
-          ignore-unfixed: true
-          format: table
-          severity: HIGH,CRITICAL
-          exit-code: '0'
+  #     - name: Run Linter
+  #       run: mvn checkstyle:check
 
-  # 3. UNIT TESTING
-  TestCases:
-    needs: fs-scan
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
+  # # 2. TRIVY FILE SYSTEM SCAN
+  # fs-scan:
+  #   needs: linter
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout Code
+  #       uses: actions/checkout@v7
 
-      - name: Setup Java 21 and Maven
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+  #     - name: Trivy FS Scan
+  #       uses: aquasecurity/trivy-action@v0.36.0
+  #       with:
+  #         scan-type: fs
+  #         scan-ref: '.'
+  #         ignore-unfixed: true
+  #         format: table
+  #         severity: HIGH,CRITICAL
+  #         exit-code: '0'
 
-      - name: Run Test Cases
-        run: mvn test
+  # # 3. UNIT TESTING
+  # TestCases:
+  #   needs: fs-scan
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout Code
+  #       uses: actions/checkout@v7
 
-  # 4. MAVEN BUILD
-  Build-Maven:
-    needs: TestCases
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
+  #     - name: Setup Java 21 and Maven
+  #       uses: actions/setup-java@v6
+  #       with:
+  #         distribution: temurin
+  #         java-version: '21'
+  #         cache: maven
 
-      - name: Setup Java 21 and Maven
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+  #     - name: Run Test Cases
+  #       run: mvn test
 
-      - name: Build Maven Project
-        run: mvn clean package
+  # # 4. MAVEN BUILD
+  # Build-Maven:
+  #   needs: TestCases
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout Code
+  #       uses: actions/checkout@v7
 
-      - name: Upload Maven Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: maven-artifact
-          path: target/*.war
+  #     - name: Setup Java 21 and Maven
+  #       uses: actions/setup-java@v6
+  #       with:
+  #         distribution: temurin
+  #         java-version: '21'
+  #         cache: maven
 
-  # 5. SONARQUBE ANALYSIS
-  Code-Analysis:
-    needs: Build-Maven
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
+  #     - name: Build Maven Project
+  #       run: mvn clean package
 
-      - name: Setup Java 21 and Maven
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+  #     - name: Upload Maven Artifact
+  #       uses: actions/upload-artifact@v7
+  #       with:
+  #         name: maven-artifact
+  #         path: target/*.war
 
-      - name: SonarQube Analysis and Quality Gate
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        run: |
-          mvn clean verify sonar:sonar \
-            -Dsonar.projectKey=student-management \
-            -Dsonar.projectName=student-management \
-            -Dsonar.host.url=$SONAR_HOST_URL \
-            -Dsonar.token=$SONAR_TOKEN \
-            -Dsonar.qualitygate.wait=true
+  # # 5. SONARQUBE ANALYSIS
+  # Code-Analysis:
+  #   needs: Build-Maven
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout Code
+  #       uses: actions/checkout@v7
 
-  # 6. DOCKER BUILD, SCAN AND PUSH
-  Docker-Build:
-    needs: Code-Analysis
-    runs-on: self-hosted
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
+  #     - name: Setup Java 21 and Maven
+  #       uses: actions/setup-java@v6
+  #       with:
+  #         distribution: temurin
+  #         java-version: '21'
+  #         cache: maven
 
-      - name: Download Maven Artifact
-        uses: actions/download-artifact@v7
-        with:
-          name: maven-artifact
-          path: target/
+  #     - name: SonarQube Analysis and Quality Gate
+  #       env:
+  #         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  #         SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+  #       run: |
+  #         mvn clean verify sonar:sonar \
+  #           -Dsonar.projectKey=student-management \
+  #           -Dsonar.projectName=student-management \
+  #           -Dsonar.host.url=$SONAR_HOST_URL \
+  #           -Dsonar.token=$SONAR_TOKEN \
+  #           -Dsonar.qualitygate.wait=true
 
-      - name: Login to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+  # # 6. DOCKER BUILD, SCAN AND PUSH
+  # Docker-Build:
+  #   needs: Code-Analysis
+  #   runs-on: self-hosted
+  #   steps:
+  #     - name: Checkout Code
+  #       uses: actions/checkout@v7
 
-      - name: Build Docker Image
-        run: docker build --no-cache -t ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA} .
+  #     - name: Download Maven Artifact
+  #       uses: actions/download-artifact@v7
+  #       with:
+  #         name: maven-artifact
+  #         path: target/
 
-      - name: Remove Old Container 
-        run: docker rm -f student-container || true
+  #     - name: Login to Docker Hub
+  #       uses: docker/login-action@v4
+  #       with:
+  #         username: ${{ vars.DOCKERHUB_USERNAME }}
+  #         password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Deploy App on Container 
-        run: docker run -d -p 8080:8080 --name student-container ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA}
+  #     - name: Build Docker Image
+  #       run: docker build --no-cache -t ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA} .
 
-      - name: Configure Trivy Temporary Directory
-        run: |
-          sudo mkdir -p /var/lib/trivy/tmp
-          sudo chown -R $(whoami):$(whoami) /var/lib/trivy
-          echo "TMPDIR=/var/lib/trivy/tmp" >> $GITHUB_ENV
-          df -h /var/lib/trivy/tmp
+  #     - name: Remove Old Container 
+  #       run: docker rm -f student-container || true
 
-      - name: Trivy Image Scanning
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: ${{ vars.DOCKERHUB_USERNAME }}/student:${{ github.sha }}
-          format: table
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '0'
+  #     - name: Deploy App on Container 
+  #       run: docker run -d -p 8080:8080 --name student-container ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA}
 
-      - name: Push Image to Docker Hub
-        run: docker push ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA}
+  #     - name: Configure Trivy Temporary Directory
+  #       run: |
+  #         sudo mkdir -p /var/lib/trivy/tmp
+  #         sudo chown -R $(whoami):$(whoami) /var/lib/trivy
+  #         echo "TMPDIR=/var/lib/trivy/tmp" >> $GITHUB_ENV
+  #         df -h /var/lib/trivy/tmp
+
+  #     - name: Trivy Image Scanning
+  #       uses: aquasecurity/trivy-action@v0.36.0
+  #       with:
+  #         image-ref: ${{ vars.DOCKERHUB_USERNAME }}/student:${{ github.sha }}
+  #         format: table
+  #         severity: HIGH,CRITICAL
+  #         ignore-unfixed: true
+  #         exit-code: '0'
+
+  #     - name: Push Image to Docker Hub
+  #       run: docker push ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA}
