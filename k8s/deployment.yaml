@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: student-container
-          image: mayurpandit25/student:826c8c23420768984ad1a16c4a7ed2876d2eaf3e
+          image: mayurpandit25/student:98d7d1934c68652ca467c672b63fc1b241ae40fd
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
