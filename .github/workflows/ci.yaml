@@ -106,7 +106,7 @@ jobs:
 
   Docker-Build: 
     needs: Code-Analysis
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps: 
       - name: checkout code 
         uses: actions/checkout@v7
@@ -137,13 +137,11 @@ jobs:
       - name: Trivy Image Scanning
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          scan-type: 'image'
-          scan-ref: ${{ vars.DOCKERHUB_USERNAME }}/student:latest
-          ignore-unfixed: true
+          image-ref: ${{ vars.DOCKERHUB_USERNAME }}/student:latest
           format: 'table'
           severity: 'HIGH,CRITICAL'
-          skip-setup-trivy: true
-          exit-code: 0
+          ignore-unfixed: true
+          exit-code: '0'
 
       - name: Deploy Application on dockerhub 
         run: docker run -d -p 8080:8080 ${{ vars.DOCKERHUB_USERNAME }}/student:latest
