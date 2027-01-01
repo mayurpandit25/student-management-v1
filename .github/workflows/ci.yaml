@@ -15,7 +15,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Scan project files
+      - name: Install Gitleaks
+        run: |
+          VERSION=8.24.3
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz -o gitleaks.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          sudo install gitleaks /usr/local/bin/gitleaks
+
+      - name: Check Gitleaks Version
+        run: gitleaks version
+
+      - name: Scan Project Files
         run: |
           gitleaks detect \
             --source . \
@@ -24,7 +34,7 @@ jobs:
             --verbose \
             --exit-code 2
 
-      - name: Scan Git history
+      - name: Scan Git History
         run: |
           gitleaks detect \
             --source . \
