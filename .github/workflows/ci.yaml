@@ -74,7 +74,7 @@ jobs:
 
   # 3. UNIT TESTING
   TestCases:
-    needs: checkov
+    needs: Checkov
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -107,6 +107,18 @@ jobs:
 
       - name: Build Maven Project
         run: mvn clean package
+
+      # CYCLONEDX SBOM GENERATION
+      - name: Generate SBOM using CycloneDX
+        run: |
+          mvn org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeBom \
+            -DoutputFormat=json
+
+      - name: Upload SBOM Report
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-report
+          path: target/bom.json
 
       - name: Upload Maven Artifact
         uses: actions/upload-artifact@v7
