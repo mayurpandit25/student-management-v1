@@ -3,7 +3,7 @@ name: student-management-ci
 on:
   push:
     branches:
-      - master
+      - master 
 
 jobs:
   # 1. GITLEAKS SECRET SCANNING
