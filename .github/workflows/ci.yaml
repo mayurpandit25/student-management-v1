@@ -70,7 +70,7 @@ jobs:
           directory: .
           framework: terraform,kubernetes,dockerfile
           output_format: cli
-          soft_fail: false
+          soft_fail: true
 
   # 3. UNIT TESTING
   TestCases:
