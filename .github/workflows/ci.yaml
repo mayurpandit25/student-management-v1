@@ -38,7 +38,7 @@ jobs:
       - name: Run Linter
         run: mvn checkstyle:check
 
-  # 2. TRIVY FILE SYSTEM SCAN
+  # 2. TRIVY FILE SYSTEM SCAN 
   fs-scan:
     needs: linter
     runs-on: ubuntu-latest
@@ -55,6 +55,22 @@ jobs:
           format: table
           severity: HIGH,CRITICAL
           exit-code: '0'
+
+  # 3. CHECKOV IaC SCANNING 
+  Checkov:
+    needs: fs-scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Checkov IaC Scan
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          framework: terraform,kubernetes,dockerfile
+          output_format: cli
+          soft_fail: true
 
   # 3. UNIT TESTING
   TestCases:
@@ -197,6 +213,7 @@ jobs:
             -r zap-report.html \
             -I
 
+      # OWASP ZAP Upload Report
       - name: Upload ZAP Report
         if: always()
         uses: actions/upload-artifact@v7
@@ -208,6 +225,3 @@ jobs:
       - name: Push Image to Docker Hub
         run: |
           docker push ${{ vars.DOCKERHUB_USERNAME }}/student:${GITHUB_SHA}
-
-
-
